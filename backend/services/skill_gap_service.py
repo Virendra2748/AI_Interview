@@ -59,9 +59,9 @@ ROLE_SKILLS: Dict[str, List[str]] = {
 # Normalise role names for lookup
 ROLE_SKILLS = {k.lower(): v for k, v in ROLE_SKILLS.items()}
 
-import streamlit as st
+from functools import lru_cache
 
-@st.cache_resource
+@lru_cache(maxsize=1)
 def _load_sentence_transformer():
     return SentenceTransformer("all-MiniLM-L6-v2")
 

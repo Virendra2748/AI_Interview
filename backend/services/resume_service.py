@@ -9,8 +9,6 @@ import json
 import re
 from typing import List, Tuple
 
-import spacy
-
 # ---------------------------------------------------------------------------
 # Comprehensive skill vocabulary — covers tech, soft skills, and domains
 # ---------------------------------------------------------------------------
@@ -41,15 +39,19 @@ SKILL_DB = {
     "selenium", "junit", "pytest", "figma", "tableau", "power bi",
 }
 
-import streamlit as st
+from functools import lru_cache
 
-@st.cache_resource
+@lru_cache(maxsize=1)
 def _load_spacy():
     try:
-        return spacy.load("en_core_web_sm")
-    except OSError:
-        # Blank model if the trained model is not installed
-        return spacy.blank("en")
+        import spacy
+        try:
+            return spacy.load("en_core_web_sm")
+        except OSError:
+            # Blank model if the trained model is not installed
+            return spacy.blank("en")
+    except Exception:
+        return None
 
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
@@ -81,15 +83,14 @@ def extract_skills(text: str) -> List[str]:
 
     # Use spaCy tokens for lemmatisation
     nlp = _load_spacy()
-    doc = nlp(lower_text[:100_000])  # cap at 100k chars for speed
-    tokens = [token.lemma_ for token in doc if not token.is_punct]
-
     found: set = set()
 
-    # Check single-token skills
-    for token in tokens:
-        if token in SKILL_DB:
-            found.add(token)
+    if nlp is not None:
+        doc = nlp(lower_text[:100_000])  # cap at 100k chars for speed
+        tokens = [token.lemma_ for token in doc if not token.is_punct]
+        for token in tokens:
+            if token in SKILL_DB:
+                found.add(token)
 
     # Check multi-word skills via raw text scan
     for skill in SKILL_DB:

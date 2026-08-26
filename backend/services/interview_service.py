@@ -114,9 +114,9 @@ IDEAL_ANSWER_KEYWORDS = {
     "sql nosql": ["relational", "schema", "acid", "scalability", "flexible", "document"],
 }
 
-import streamlit as st
+from functools import lru_cache
 
-@st.cache_resource
+@lru_cache(maxsize=1)
 def _load_sentence_transformer():
     return SentenceTransformer("all-MiniLM-L6-v2")
 

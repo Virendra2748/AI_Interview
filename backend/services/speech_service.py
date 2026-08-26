@@ -25,10 +25,9 @@ FILLER_WORDS = [
     "so", "well", "okay", "hmm", "er", "ah",
 ]
 
-# Load Whisper model once (use "base" for speed; swap for "small"/"medium" for accuracy)
-import streamlit as st
+from functools import lru_cache
 
-@st.cache_resource
+@lru_cache(maxsize=1)
 def _load_whisper_model():
     return whisper.load_model("base")
 
